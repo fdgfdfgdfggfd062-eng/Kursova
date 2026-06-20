@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Messenger</title>
+  
+  <link rel="stylesheet" href="./styles.css" />
+  <script defer src="titlebar.js"></script>
+</head>
+<body>
+  
+  <div data-tauri-drag-region class="titlebar">
+    <div class="titlebar-left" data-tauri-drag-region>
+      <img src="iconalighting.png" alt="logo" class="titlebar-logo" />
+      <span class="titlebar-title">Lightning</span>
+    </div>
+    
+    <div class="titlebar-controls">
+      <div class="titlebar-button" id="titlebar-minimize">
+        <img src="icons/minimize.png" alt="min" />
+      </div>
+      <div class="titlebar-button" id="titlebar-maximize">
+        <img src="icons/maximize.png" alt="max" />
+      </div>
+      <div class="titlebar-button titlebar-close" id="titlebar-close">
+        <img src="icons/close.png" alt="close" />
+      </div>
+    </div>
+  </div>
+
+  <div id="app">
+    
+    <div id="auth-container" class="auth-card">
+      <img src="group31.png" alt="logo" class="auth-logo" />
+      
+      <div id="panel-login" class="panel active">
+        <h2>Вхід</h2>
+        <p class="hint">Введіть свій номер телефону та пароль для входу</p>
+        <p class="password-tip"></p>
+        
+        <div class="input-group">
+          <span class="prefix">+380</span>
+          <input type="text" id="login-phone" maxlength="9" />
+        </div>
+        <div class="input-group">
+          <input type="password" id="login-pass" placeholder="Пароль" />
+        </div>
+        <div id="error-login" class="error-text"></div>
+        <button id="btn-login" class="btn-img-container">
+          <img src="./icons/yviyti.png" class="btn-img-large" alt="Увійти">
+        </button>
+        <button id="btn-go-to-register" class="btn-link">Немає акаунту? Створити</button>
+      </div>
+
+      <div id="panel-register" class="panel">
+        <h2>Реєстрація</h2>
+        <p class="hint">Зареєструйтеся, щоб почати спілкування</p>
+        <p class="password-tip"><span class="tip-highlight">Мінімум 8 символів для паролю</span></p>
+        
+        <div class="input-group">
+          <span class="prefix">+380</span>
+          <input type="text" id="reg-phone" maxlength="9" />
+        </div>
+        <div class="input-group">
+          <input type="password" id="reg-pass" placeholder="Пароль" />
+        </div>
+        <div id="error-reg" class="error-text"></div>
+        <button id="btn-reg-next" class="btn-img-container">
+          <img src="./icons/dali.png" class="btn-img-large" alt="Далі">
+        </button>
+        <button id="btn-go-to-login" class="btn-link">Вже є акаунт? Увійти</button>
+      </div>
+
+      <div id="panel-confirm-pass" class="panel">
+        <h2>Підтвердження</h2>
+        <p class="hint">Повторіть пароль для надійності</p>
+        <div class="input-group">
+          <input type="password" id="confirm-pass" placeholder="Повторіть пароль" />
+        </div>
+        <div id="error-confirm" class="error-text"></div>
+        <button id="btn-confirm-next" class="btn-img-container">
+          <img src="./icons/dali.png" class="btn-img-large" alt="Продовжити">
+        </button>
+        <button id="btn-back-to-reg" class="btn-link">Назад</button>
+      </div>
+
+      <div id="panel-verify" class="panel">
+        <h2>Код з SMS</h2>
+        <p class="hint">Введіть код, який ми відправили в SMS</p>
+        <div class="input-group">
+          <input type="text" id="sms-code" placeholder="Код" />
+        </div>
+        <div id="error-verify" class="error-text"></div>
+        <button id="btn-verify-next" class="btn-img-container">
+          <img src="./icons/dali.png" class="btn-img-large" alt="Підтвердити">
+        </button>
+        <button id="btn-back-to-reg-2" class="btn-link">Назад до реєстрації</button>
+      </div>
+
+      <div id="panel-set-username" class="panel">
+        <h2>@username</h2>
+        <p class="hint">Придумайте свій унікальний нікнейм</p>
+        <div class="input-group">
+          <span class="prefix">@</span>
+          <input type="text" id="reg-username" placeholder="ваш_нік" />
+        </div>
+        <div id="error-username" class="error-text"></div>
+        <button id="btn-save-username" class="btn-img-container">
+          <img src="./icons/zberegti.png" class="btn-img-small" alt="Зберегти">
+        </button>
+      </div>
+    </div>
+    
+    <div id="panel-main" class="panel main-layout">
+      
+      <div class="sidebar">
+        <div class="sidebar-header">
+          <button class="btn-icon" id="btn-menu">
+            <img src="./icons/tripoloski.png" class="tripoloski-icon" alt="menu">
+          </button>
+          <span class="sidebar-title">Пошук чатів</span>
+        </div>
+        <div class="search-box">
+          <span class="search-icon"><img src="./icons/lupa.png" class="custom-icon" alt="search"></span>
+          <input type="text" id="input-global-search" placeholder="Пошук..." />
+        </div>
+        
+        <div class="chat-list" id="chat-list-container"></div>
+        
+        <div class="version-text">version Perpetual Beta 1.0</div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="chat-area">
+        
+        <div class="chat-header">
+          <div class="chat-info" id="chat-profile-click-area" style="cursor: pointer; padding-right: 20px;">
+            <div class="avatar" id="current-chat-avatar"></div>
+            <div class="chat-titles">
+              <div class="chat-name" id="current-chat-name">Оберіть чат</div>
+              <div class="chat-status" id="current-chat-status"></div>
+            </div>
+          </div>
+          <div class="chat-actions">
+            <button class="btn-icon"><img src="./icons/justcall.png" class="custom-icon" alt="call"></button>
+            <button class="btn-icon"><img src="./icons/videocall.png" class="custom-icon" alt="video"></button>
+            <button class="btn-icon"><img src="./icons/lupa.png" class="custom-icon" alt="search"></button>
+          </div>
+        </div>
+        
+        <div class="chat-history" id="message-list"></div>
+        
+        <div class="chat-input-area" style="position: relative;">
+          
+          <input type="file" id="hidden-file-input" style="display: none;" />
+          
+          <div id="attachment-menu" class="attachment-menu">
+            <div class="attachment-item" id="attach-photo">
+              <img src="./icons/photoorvideo.png" class="attachment-icon">
+              <span>Фото або відео</span>
+            </div>
+            <div class="attachment-item" id="attach-doc">
+              <img src="./icons/document.png" class="attachment-icon">
+              <span>Документ</span>
+            </div>
+            <div class="attachment-item" id="attach-contact">
+              <img src="./icons/contact.png" class="attachment-icon">
+              <span>Контакт</span>
+            </div>
+            <div class="attachment-item" id="attach-poll">
+              <img src="./icons/opituvannya.png" class="attachment-icon">
+              <span>Опитування</span>
+            </div>
+          </div>
+          <div class="input-wrapper">
+            <button class="btn-icon" id="btn-attach"><img src="./icons/skripka.png" class="custom-icon" alt="attach"></button>
+            <input type="text" id="input-message" placeholder="Напишіть повідомлення..." />
+          </div>
+          <button class="btn-send" id="btn-send"><img src="./icons/otpravitsoobshenie.png" alt="send" class="send-icon"></button>
+        </div>
+
+      <div id="overlay-dark" class="overlay"></div>
+<input type="file" id="avatar-upload-input" accept="image/*" style="display: none;" />
+
+<div id="settings-drawer" class="drawer">
+  <div class="drawer-user-section">
+    <div class="avatar-large" id="my-avatar-large"></div>
+    <div class="drawer-username" id="drawer-username">@username</div>
+    <div class="drawer-phone" id="drawer-phone">+380 00 000 00 00</div>
+  </div>
+  
+  <div class="drawer-section-title">Налаштування профілю</div>
+  
+  <div class="drawer-menu">
+    <button class="menu-item" id="btn-change-avatar">
+      <img src="./icons/smenaavatarki.png" class="menu-img-icon">
+      Змінити фото профілю
+    </button>
+
+    <button class="menu-item" id="btn-edit-username">
+      <img src="./icons/username.png" class="menu-img-icon">
+      Змінити @username
+    </button>
+          <button class="menu-item" id="btn-privacy-settings">
+            <img src="./icons/privatnisttabezpeka.png" class="menu-img-icon">
+            Приватність та безпека
+          </button>
+          <button class="menu-item">
+            <img src="./icons/spovishennyatazvuki.png" class="menu-img-icon">
+            Сповіщення та звуки
+          </button>
+          <button class="menu-item">
+            <img src="./icons/danitapamiat.png" class="menu-img-icon">
+            Дані та пам'ять
+          </button>
+          <button class="menu-item">
+            <img src="./icons/mova.png" class="menu-img-icon">
+            Мова <span class="menu-item-right">Українська</span>
+          </button>
+          <button class="menu-item">
+            <img src="./icons/pristroyi.png" class="menu-img-icon">
+            Пристрої
+          </button>
+        </div>
+        
+        <button class="btn-logout-outline" id="btn-logout">Вийти</button>
+      </div>
+
+      <div id="popup-change-username" class="modal">
+        <div class="modal-card">
+          <h3>Налаштування</h3>
+          <p class="hint" style="text-align: left;">Змініть свій унікальний нікнейм</p>
+          <div class="input-group">
+            <span class="prefix">@</span>
+            <input type="text" id="input-new-username" placeholder="новий_тег" />
+          </div>
+          <div id="error-change-username" class="error-text"></div>
+          
+          <div class="modal-actions">
+            <button id="btn-cancel-username" class="btn-img-container" style="margin-top:0;">
+              <img src="./icons/skasuvati.png" class="btn-img-small" alt="Скасувати">
+            </button>
+            <button id="btn-save-new-username" class="btn-img-container" style="margin-top:0;">
+              <img src="./icons/zberegti.png" class="btn-img-small" alt="Зберегти">
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="popup-privacy" class="modal">
+        <div class="modal-card" style="width: 360px;">
+          <h3>Приватність та безпека</h3>
+          <p class="hint" style="text-align: left;">Керуйте видимістю ваших даних</p>
+          
+          <div class="setting-row">
+            <span class="setting-label">Приховати номер телефону</span>
+            <label class="toggle-switch">
+              <input type="checkbox" id="toggle-hide-phone">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          
+          <div class="modal-actions" style="justify-content: center;">
+            <button id="btn-close-privacy" class="btn-img-container" style="margin-top:0;">
+              <img src="./icons/zberegti.png" class="btn-img-small" alt="Готово">
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="popup-delete-chat" class="modal">
+        <div class="modal-card" style="width: 340px;">
+          <h3 style="color: white; margin-bottom: 8px;">Видалити чат?</h3>
+          <p class="hint" style="text-align: left; margin-bottom: 16px;">Ви впевнені, що хочете видалити цей чат?</p>
+          
+          <div class="setting-row" style="padding: 8px 0; border: none; justify-content: flex-start; gap: 12px;">
+            <input type="checkbox" id="delete-for-everyone" style="width: 18px; height: 18px; cursor: pointer; accent-color: var(--accent-blue);">
+            <label for="delete-for-everyone" id="delete-for-everyone-label" style="font-size: 14px; cursor: pointer; color: white;">Також видалити для користувача</label>
+          </div>
+          
+          <div class="modal-actions" style="margin-top: 16px;">
+            <button id="btn-cancel-delete" class="btn-img-container" style="margin-top:0;">
+              <img src="./icons/skasuvati.png" class="btn-img-small" alt="Скасувати">
+            </button>
+            <button id="btn-confirm-delete" class="btn-primary" style="background-color: var(--error-red); margin-top:0; width:120px;">Видалити</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="popup-user-profile" class="modal">
+        <div class="modal-card profile-card">
+          <button class="btn-close-modal" id="btn-close-profile">✕</button>
+          <div class="profile-avatar-large" id="profile-card-avatar"></div>
+          <h2 id="profile-card-name">Користувач</h2>
+          <span class="chat-status" id="profile-card-status">online</span>
+          
+          <div class="profile-info-block">
+            <label>Телефон</label>
+            <div class="profile-value" id="profile-card-phone">+380 00 000 00 00</div>
+          </div>
+          <div class="profile-info-block">
+            <label>Нікнейм</label>
+            <div class="profile-value-link" id="profile-card-username">@username</div>
+          </div>
+          <div class="profile-info-block">
+            <label>Про себе</label>
+            <div class="profile-value" style="font-size: 14px; line-height: 1.4;">Статус користувача відсутній</div>
+          </div>
+          
+          <button class="btn-block-user" id="btn-block-user">Заблокувати</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div id="chat-context-menu" class="context-menu">
+    <div class="context-menu-item" id="ctx-mute">
+      <img src="./icons/offpovidomlenya.png" class="ctx-icon" id="ctx-mute-icon"> 
+      <span id="ctx-mute-text">Виключити повідомлення</span>
+    </div>
+    <div class="context-menu-item" id="ctx-block">
+      <img src="./icons/zablokuvati.png" class="ctx-icon" id="ctx-block-icon"> 
+      <span id="ctx-block-text">Заблокувати</span>
+    </div>
+    <div class="context-menu-item danger" id="ctx-delete">
+      <img src="./icons/deletechat.png" class="ctx-icon"> 
+      <span>Видалити чат</span>
+    </div>
+  </div>
+
+  <script src="./signalr.min.js"></script>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
